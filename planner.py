@@ -53,6 +53,8 @@ URL：{state['url']}
         response_format={"type": "json_object"},
         temperature=0,
     )
+    u = resp.usage
+    print(f"  tokens: prompt={u.prompt_tokens} completion={u.completion_tokens} total={u.total_tokens}")
     return _extract_json(resp.choices[0].message.content)
 
 
