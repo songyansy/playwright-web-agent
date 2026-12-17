@@ -23,6 +23,7 @@ SYSTEM = """你是网页操作规划器。根据任务、已执行步骤、当�
 5. 不要重复已执行过的操作
 6. 如果当前页面是验证码、安全验证、登录页、错误页，action=fail，reason 写"被拦截：<具体情况>"
 7. 只有任务描述里的成功判据真正满足了，才能输出 done；判据不满足时不能输出 done
+8. 在输入框填完内容后，如果要提交，直接用 {"action": "press", "key": "Enter"}，不要去找搜索按钮
 
 只输出 JSON。"""
 
@@ -41,7 +42,7 @@ URL：{state['url']}
 {json.dumps(elements, ensure_ascii=False, indent=2)}
 
 输出下一步动作 JSON：
-{{"action": "open|click|fill|select|scroll|done|fail", "ref": "@eN", "value": "...", "reason": "..."}}"""
+{{"action": "open|click|fill|select|scroll|press|done|fail", "ref": "@eN", "value": "...", "key": "...", "reason": "..."}}"""
 
     resp = client.chat.completions.create(
         model=MODEL,
@@ -68,6 +69,6 @@ def _extract_json(text: str) -> dict:
 
 
 def validate(action: dict, elements: list[dict]) -> bool:
-    if action["action"] in ("open", "scroll", "done", "fail"):
+    if action["action"] in ("open", "scroll", "press", "done", "fail"):
         return True
     return action.get("ref") in {e["ref"] for e in elements}

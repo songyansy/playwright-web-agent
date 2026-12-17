@@ -22,6 +22,12 @@ def execute(page, action):
             ref_locator(page, action["ref"]).select_option(action.get("value", ""), timeout=5000)
         elif act == "scroll":
             page.mouse.wheel(0, 600)
+        elif act == "press":
+            key = action.get("key", "Enter")
+            if action.get("ref"):
+                ref_locator(page, action["ref"]).press(key, timeout=5000)
+            else:
+                page.keyboard.press(key)
         else:
             return False, f"未知动作 {act}"
         page.wait_for_timeout(800)
@@ -39,7 +45,12 @@ def run(task: str, url: str, headless: bool = False, max_steps: int = MAX_STEPS)
             headless=headless,
             args=["--disable-blink-features=AutomationControlled"],
         )
-        page = browser.new_page()
+        context = browser.new_context(
+            record_video_dir="videos/",
+            record_video_size={"width": 1280, "height": 720},
+        )
+        page = context.new_page()
+        # page = browser.new_page()
         page.add_init_script(
             "Object.defineProperty(navigator, 'webdriver', {get: () => undefined});"
         )
@@ -75,6 +86,7 @@ def run(task: str, url: str, headless: bool = False, max_steps: int = MAX_STEPS)
 
         page.screenshot(path="final.png")
         print("截图已存 final.png")
+        context.close()  
         browser.close()
 
 

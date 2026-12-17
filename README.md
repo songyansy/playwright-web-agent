@@ -21,13 +21,18 @@ python main.py
 执行：成功
 
 ── 第 2 步 ──
-规划：{'action': 'open', 'value': 'https://cn.bing.com/search?q=Playwright', 'reason': '已输入关键词，直接打开搜索结果页'}
+页面：搜索 - Microsoft 必应 | https://cn.bing.com/
+元素：37 个
+规划：{'action': 'press', 'key': 'Enter', 'reason': '提交搜索关键词 Playwright'}
 执行：成功
 
 ── 第 3 步 ──
-页面：Playwright - 搜索 | 元素：73 个
-规划：{'action': 'done', 'reason': '当前页面已是 Playwright 搜索结果页，并可见至少 5 条搜索结果链接'}
+页面：Playwright - 搜索 | https://cn.bing.com/search?q=Playwright
+元素：70 个
+规划：{'action': 'done', 'reason': '页面已出现至少 5 条 Playwright 搜索结果链接'}
 ```
+
+三步全是真实交互：填框 → 按回车 → 确认结果。没有构造 URL 抄近路。
 
 截图见 `evidence/成功记录_bing搜索/`。
 
@@ -53,7 +58,7 @@ python main.py
 | --- | --- | --- |
 | 观察 | `observer.py` | 扫描可交互元素，打 data-ref 标记，提取 id/text/placeholder/name/href |
 | 规划 | `planner.py` | 输入任务 + 页面状态 + 元素清单 + 执行历史，输出单个动作 |
-| 执行 | `main.py: execute()` | 按 ref 定位，执行 click / fill / select / scroll / open |
+| 执行 | `main.py: execute()` | 按 ref 定位，执行 click / fill / select / scroll / press / open |
 | 验证 | `main.py: run()` + 任务描述 | 判据由任务描述给出，模型对照当前页面判断是否满足 |
 
 关键：每步都重新观察、重新规划。不是一次性把全程拆完——那样第 2 步就会失效。
@@ -137,17 +142,57 @@ Agent 的"成功"必须由可验证的外部条件定义，不能交给模型自
 - history 无长度裁剪，长任务会撑大 prompt
 - 单步串行、无并行——刻意设计，为了每步可观测
 - 验证没独立成模块，判据靠任务描述提供，模型仍可能钻空子
-- 模型会"抄近路"：本次第 2 步直接构造 URL 跳过点击。需要时在任务描述里写死操作路径
+- 模型早期会"抄近路"（直接构造搜索 URL 跳过点击），加 press 动作 + prompt 规则后已缓解，换站点仍可能出现
+- Observer 只扫 `a / button / input / select / textarea / [role=button]`，`label` 类提交控件抓不到，靠 press Enter 绕过
 
 ## 目录
 
 ```plaintext
 浏览器Agent项目/
-├── main.py                 执行 + 验证 + 主循环
-├── observer.py             观察模块
-├── planner.py              规划模块
-├── requirements.txt        依赖清单
-├── .env.example            配置模板（复制成 .env 填 key）
+├── main.py                     执行 + 验证 + 主循环
+├── observer.py                 观察模块
+├── planner.py                  规划模块
+├── requirements.txt            依赖清单
+├── .env.example                配置模板（复制成 .env 填 key）
 ├── .gitignore
-└── README.md
+├── README.md
+└── evidence/
+    ├── 成功记录_bing搜索/
+    │   ├── 说明_press版.md        最终版：press 提交，三步真实交互
+    │   ├── 说明.md                上一版：open 构造 URL，保留作对照
+    │   ├── 01_终端输出_press版.png
+    │   ├── 02_结果页截图_press版.png
+    │   ├── code_press/            最终版代码
+    │   └── code/                  上一版代码
+    └── 失败记录_百度验证拦截/
+        ├── 说明.md                假阳性完整链路：现象→根因→修复→验证
+        ├── 01_终端输出.png
+        ├── 02_验证页截图.png
+        └── code/
 ```
+
+## 证据
+
+### 最终版：press 提交
+
+`evidence/成功记录_bing搜索/说明_press版.md`
+
+三步全是真实交互：填框 → 按回车 → 确认结果。第 2 步用 `press Enter`，不是构造 URL。文中记录了从 `open` 改成 `press` 的完整过程：模型先报 `fail`（找不到提交按钮），补上 press 动作后才通过。
+
+### 上一版：open 构造 URL
+
+`evidence/成功记录_bing搜索/说明.md`
+
+第 2 步直接构造 `https://cn.bing.com/search?q=Playwright` 跳到结果页。能跑通，但不是真实交互，换站点就失效。
+
+**保留这一版是为了对照**：同一个任务、同一个页面，模型先后给出了 `open`（抄近路）和 `fail`（找不到工具）两种反应。前者说明它会自己找捷径，后者说明它的能力边界在哪。
+
+### 失败记录：百度验证拦截
+
+`evidence/失败记录_百度验证拦截/说明.md`
+
+跳到验证码页，元素 0 个，模型报 `done`，理由是"属于搜索后的正常跳转"。假阳性的两层根因和 7 项修复对照表都在里面。
+
+---
+
+失败那条比成功那条更值得看。任务实际失败但 Agent 报告成功，这是 Agent 类项目最常见的坑。
