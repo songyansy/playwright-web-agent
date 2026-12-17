@@ -196,3 +196,9 @@ Agent 的"成功"必须由可验证的外部条件定义，不能交给模型自
 ---
 
 失败那条比成功那条更值得看。任务实际失败但 Agent 报告成功，这是 Agent 类项目最常见的坑。
+
+
+### 状态图与 Token 统计
+
+- `evidence/agent_loop_flow.html`：Agent 主循环状态图（观察 → 规划 → 判 done/fail → 校验 ref → 执行 → 回观察，外圈 MAX_STEPS=10）
+- `evidence/Token消耗统计.md`：3 步共 5136 tokens，prompt 占 89%，第 3 步比第 1 步涨 55%
