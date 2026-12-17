@@ -32,7 +32,7 @@
 规划：{'action': 'done', 'reason': '页面已出现至少 5 条 Playwright 搜索结果链接'}
 ```
 
-截图（`02_结果页截图_press版.png`）：Bing 搜索结果页，显示「513,000 条结果」，首条为 Playwright 中文网（nodejs.cn）。
+截图（`02_结果页截图_press版.png`）：Bing 搜索结果页，显示「293,000 条结果」，首条为 Playwright 中文网（nodejs.cn）。
 
 ---
 
