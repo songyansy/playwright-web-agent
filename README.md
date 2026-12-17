@@ -67,6 +67,10 @@ pip install playwright openai python-dotenv
 playwright install chromium
 ```
 
+cp .env.example .env
+# 然后编辑 .env，把 AGICTO_API_KEY 换成真实的
+或
+
 项目根目录建 `.env`：
 
 ```ini
