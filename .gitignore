@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+
+# 虚拟环境
+.venv/
+
+# 密钥配置
+.env
+
+# 运行产物
+final.png
+debug.log
+.screenshots/
