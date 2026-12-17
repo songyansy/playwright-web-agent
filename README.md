@@ -60,26 +60,34 @@ python main.py
 
 ## 快速开始
 
+### 1. 装依赖
+
 ```bash
 python -m venv .venv
-.venv\Scripts\activate          # Windows
-pip install playwright openai python-dotenv
+
+# Windows
+.venv\Scripts\activate
+# macOS / Linux
+source .venv/bin/activate
+
+pip install -r requirements.txt
 playwright install chromium
 ```
 
+`playwright install chromium` 要单独跑，它会下载约 300MB 的浏览器内核，`pip` 不管这一步。
+
+### 2. 配环境变量
+
+```bash
+# Windows
+copy .env.example .env
+# macOS / Linux
 cp .env.example .env
-# 然后编辑 .env，把 AGICTO_API_KEY 换成真实的
-或
-
-项目根目录建 `.env`：
-
-```ini
-AGICTO_API_KEY=你的key
-AGICTO_BASE_URL=https://api.agicto.cn/v1
-AGICTO_CHAT_MODEL=qwen3.8-flash
 ```
 
-运行：
+打开 `.env`，把 `AGICTO_API_KEY` 换成真实的 key。`.env` 已在 `.gitignore` 里，不会进仓库。
+
+### 3. 运行
 
 ```bash
 python main.py
@@ -135,20 +143,11 @@ Agent 的"成功"必须由可验证的外部条件定义，不能交给模型自
 
 ```plaintext
 浏览器Agent项目/
-├── planner.py              规划模块
-├── observer.py             观察模块
 ├── main.py                 执行 + 验证 + 主循环
-├── .env                    API 配置（不入库）
-├── evidence/
-│   ├── 成功记录_bing搜索/    终端日志 + 截图 + 代码 + 说明
-│   └── 失败记录_百度验证拦截/ 假阳性完整链路：现象→根因→修复→验证
-├── 失败记录.md              OpenManus 复现项目的踩坑记录（另一项目）
-└── 缺陷1三层根因时序图.html  同上
+├── observer.py             观察模块
+├── planner.py              规划模块
+├── requirements.txt        依赖清单
+├── .env.example            配置模板（复制成 .env 填 key）
+├── .gitignore
+└── README.md
 ```
-
-## 证据
-
-- `evidence/成功记录_bing搜索/说明.md` — 执行过程、URL 抄近路的利弊、四段架构验证结果
-- `evidence/失败记录_百度验证拦截/说明.md` — Agent 假阳性的两层根因、7 项修复对照表
-
-失败那条比成功那条更值得看。任务实际失败但 Agent 报告成功，这是 Agent 类项目最常见的坑。
